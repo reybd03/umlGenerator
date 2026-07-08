@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium UML Diagram Generator</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Mermaid.js -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <i data-lucide="git-fork" class="logo-icon"></i>
+          <h1>Agy<span>UML</span></h1>
+        </div>
+        <div class="file-management">
+          <input type="text" id="filename-input" value="my-diagram.mermaid" placeholder="filename.mermaid">
+          <button id="btn-save" class="btn btn-primary" title="Save to local disk">
+            <i data-lucide="save"></i>
+            <span>Save</span>
+          </button>
+          <div class="dropdown-wrapper">
+            <select id="load-dropdown" class="select-input">
+              <option value="">Load Diagram...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <button id="btn-copy-code" class="btn btn-secondary" title="Copy Mermaid Code">
+          <i data-lucide="copy"></i>
+          <span>Copy Code</span>
+        </button>
+        <button id="btn-export-svg" class="btn btn-secondary" title="Export as SVG">
+          <i data-lucide="download"></i>
+          <span>SVG</span>
+        </button>
+        <button id="btn-export-png" class="btn btn-secondary" title="Export as PNG">
+          <i data-lucide="image"></i>
+          <span>PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-workspace">
+      <!-- Left Panel: Editor & Visual Builder -->
+      <section class="left-panel">
+        <div class="panel-tabs">
+          <button class="tab-btn active" data-tab="tab-editor">
+            <i data-lucide="code-2"></i>
+            <span>Mermaid Editor</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-builder" id="btn-tab-builder">
+            <i data-lucide="sliders"></i>
+            <span>Visual Builder</span>
+          </button>
+        </div>
+
+        <div class="tab-content active" id="tab-editor">
+          <!-- Templates Selection -->
+          <div class="template-selector">
+            <label class="section-label">Quick Templates</label>
+            <div class="template-grid">
+              <button class="tpl-btn" data-type="flowchart">
+                <i data-lucide="network"></i> Flowchart
+              </button>
+              <button class="tpl-btn" data-type="class">
+                <i data-lucide="box"></i> Class Diagram
+              </button>
+              <button class="tpl-btn" data-type="sequence">
+                <i data-lucide="arrow-left-right"></i> Sequence
+              </button>
+              <button class="tpl-btn" data-type="erd">
+                <i data-lucide="database"></i> ER Diagram
+              </button>
+              <button class="tpl-btn" data-type="state">
+                <i data-lucide="activity"></i> State Diagram
+              </button>
+              <button class="tpl-btn" data-type="gantt">
+                <i data-lucide="calendar-days"></i> Gantt Chart
+              </button>
+            </div>
+          </div>
+
+          <!-- Code Editor Wrapper -->
+          <div class="editor-wrapper">
+            <div class="editor-header">
+              <span class="editor-status"><i data-lucide="check-circle" class="status-icon success"></i> Sync Active</span>
+              <button id="btn-format" class="btn-icon-text" title="Format Code"><i data-lucide="align-left"></i> Format</button>
+            </div>
+            <textarea id="mermaid-code" spellcheck="false" autocomplete="off"></textarea>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-builder">
+          <div class="builder-container">
+            <div class="builder-warning-banner">
+              <i data-lucide="info"></i>
+              <span>Note: Using the Visual Builder generates clean Mermaid code. Manual edits in the editor might be overwritten.</span>
+            </div>
+
+            <!-- Dynamic Form Container -->
+            <div id="visual-builder-form">
+              <!-- Content gets injected dynamically by JavaScript -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Interactive Live Preview -->
+      <section class="right-panel">
+        <div class="preview-header">
+          <div class="preview-title">
+            <i data-lucide="eye"></i>
+            <h2>Live Canvas</h2>
+          </div>
+          <div class="canvas-controls">
+            <button id="btn-zoom-in" class="btn-circle" title="Zoom In"><i data-lucide="zoom-in"></i></button>
+            <button id="btn-zoom-out" class="btn-circle" title="Zoom Out"><i data-lucide="zoom-out"></i></button>
+            <button id="btn-zoom-reset" class="btn-circle" title="Reset Zoom"><i data-lucide="maximize-2"></i></button>
+            <button id="btn-pan-reset" class="btn-circle" title="Center View"><i data-lucide="locate"></i></button>
+          </div>
+        </div>
+
+        <div class="preview-canvas-wrapper" id="canvas-wrapper">
+          <!-- Mermaid Error Banner -->
+          <div id="mermaid-error" class="error-banner hidden">
+            <i data-lucide="alert-triangle"></i>
+            <div class="error-details">
+              <strong>Syntax Error:</strong>
+              <span id="error-message">Invalid Mermaid syntax.</span>
+            </div>
+          </div>
+          
+          <!-- Render Container -->
+          <div id="mermaid-preview" class="mermaid">
+            <!-- Rendered SVG goes here -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Notification Popup -->
+  <div id="notification" class="notification hidden">
+    <i data-lucide="check" class="notif-icon"></i>
+    <span id="notification-text">Action completed successfully.</span>
+  </div>
+
+  <!-- Custom Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>

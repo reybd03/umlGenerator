@@ -1,0 +1,17 @@
+flowchart TD
+    A[Setup Env: \n Env Task List] --> B{Create OS specific Task Lists}
+    B --> C(Arch Linux: \n arch Task List)
+    B --> D(Windows: \n win Task List)
+    C --> E(Learn/Dev Env: \n dev Task List)
+    D --> E
+    E --> G(Start FreeLancing)
+
+
+    Z[Update Github]
+    A --> Z
+    B --> Z
+    D --> Z
+    E --> Z
+    G --> Z
+    
+    Y[Create Android App]
